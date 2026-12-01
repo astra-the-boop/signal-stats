@@ -24,7 +24,7 @@ export function recordMsgs(
     groupId: string,
     timestamp: number,
 ) {
-    insertMsgs.run(groupId, timestamp);
+    insertMessage.run(groupId, timestamp);
 }
 
 export {db};
