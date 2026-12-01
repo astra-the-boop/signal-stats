@@ -6,7 +6,7 @@ db.pragma("journal_mode = WAL")
 
 db.exec(`
     CREATE TABLE IF NOT EXISTS messages (
-        id INTEGER PRIMARY KEY AUTO_INCREMENT,
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
         group_id TEXT NOT NULL,
         timestamp INTEGER NOT NULL
     );
@@ -16,7 +16,7 @@ db.exec(`
 `);
 
 const insertMessage = db.prepare(`
-    INSERT INTO messages (group_id, timestamp);
+    INSERT INTO messages (group_id, timestamp)
     VALUES (?, ?);
 `);
 
