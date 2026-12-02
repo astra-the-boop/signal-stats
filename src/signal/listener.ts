@@ -9,6 +9,15 @@ interface SignalEnvelope {
             groupId?: string;
         };
     };
+
+    syncMessage?: {
+        sentMessage?: {
+            timestamp?: number;
+            groupInfo?: {
+                groupId?: string;
+            }
+        }
+    }
 }
 
 interface SignalEvent{
@@ -59,7 +68,18 @@ export function startListener(
                     event.params?.envelope ??
                     event.params?.result?.envelope;
 
-                if (!envelope?.dataMessage) continue;
+                if (!envelope) continue;
+
+                if(envelope.syncMessage){
+                    console.log("!!!!DEBUGGGG!!! sync event:", {
+                        syncKeys: Object.keys(envelope.syncMessage),
+                        sentMessageKeys: Object.keys(
+                            envelope.syncMessage.sentMessage ?? {}
+                        ),
+                        hasGroupInfo: !!envelope.syncMessage.sentMessage?.groupInfo,
+                        groupId: envelope.syncMessage.sentMessage?.groupInfo.groupId
+                    });
+                }
 
                 const message = envelope.dataMessage;
                 const groupId = message.groupInfo?.groupId;
