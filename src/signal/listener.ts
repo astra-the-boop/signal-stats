@@ -85,14 +85,23 @@ export function startListener(
                 onMessage(groupId, timestamp);
 
                 if(envelope.syncMessage){
-                    console.log("!!!!DEBUGGGG!!! sync event:", {
-                        syncKeys: Object.keys(envelope.syncMessage),
-                        sentMessageKeys: Object.keys(
-                            envelope.syncMessage.sentMessage ?? {}
-                        ),
-                        hasGroupInfo: !!envelope.syncMessage.sentMessage?.groupInfo,
-                        groupId: envelope.syncMessage.sentMessage?.groupInfo?.groupId
-                    });
+                    // vvv === thingymajig ===
+                    // console.log("!!! debugery !!! envelope metadata: ", {
+                    //     envelopeKeys: Object.keys(envelope),
+                    //     dataMessageKeys: Object.keys(envelope.dataMessage ?? {}),
+                    //     sentMessageKeys: Object.keys(envelope.syncMessage?.sentMessage ?? {}),
+                    // });
+
+
+                    // vvv === incoming msg debug block ===
+                    // console.log("!!!!DEBUGGGG!!! sync event:", {
+                    //     syncKeys: Object.keys(envelope.syncMessage),
+                    //     sentMessageKeys: Object.keys(
+                    //         envelope.syncMessage.sentMessage ?? {}
+                    //     ),
+                    //     hasGroupInfo: !!envelope.syncMessage.sentMessage?.groupInfo,
+                    //     groupId: envelope.syncMessage.sentMessage?.groupInfo?.groupId
+                    // });
                 }
             } catch (error) {
                 console.error("Failed to parse Signal event:", error);
