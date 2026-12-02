@@ -27,6 +27,6 @@ console.log("=== weekday count ===");
 console.table(getWeekdayCount());
 
 process.on("SIGINT", () => {
-    listener.kill("SIGTERM");
+    listener.stop();
     process.exit(0);
 })
