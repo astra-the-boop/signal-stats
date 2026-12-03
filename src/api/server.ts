@@ -29,7 +29,7 @@ export function startServer(port =requiredEnv("API_PORT")){
         });
     });
 
-    app.get("api/stats/daily", (req, res) => {
+    app.get("/api/stats/daily", (req, res) => {
         const days = Number(req.query.days ?? 30);
 
         if(!Number.isInteger(days) || days < 1 || days > 365){
@@ -45,11 +45,11 @@ export function startServer(port =requiredEnv("API_PORT")){
         });
     });
 
-    app.get("api/stats/hourly", (_req, res) => {
+    app.get("/api/stats/hourly", (_req, res) => {
         res.json(getHourlyCount());
     });
 
-    app.get("api/stats/weekday", (_req, res) => {
+    app.get("/api/stats/weekday", (_req, res) => {
         res.json(getWeekdayCount());
     });
 
