@@ -2,8 +2,10 @@ import {config} from "./config.js";
 import {recordMsgs} from "./database";
 import {startListener} from "./signal/listener.js";
 import {getDailyCount, getHourlyCount, getTotalCount, getWeekdayCount} from "./anal/queries";
+import {startServer} from "./api/server";
 
 console.log("starting this bitchassed fuckin thing");
+const api = startServer();
 
 const listener = startListener(
     config.account,
@@ -27,6 +29,8 @@ console.log("=== weekday count ===");
 console.table(getWeekdayCount());
 
 process.on("SIGINT", () => {
+    console.log("[app] killing myself")
     listener.stop();
+    api.close();
     process.exit(0);
 })
