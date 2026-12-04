@@ -13,6 +13,7 @@ async function retrieveData(url){
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
-    const total = await retrieveData("http://localhost:3000/api/stats/total");
+    const total = await retrieveData("/api/stats/total");
+    document.getElementById("cunt").innerText = JSON.stringify(total);
     console.log(JSON.stringify(total));
 });

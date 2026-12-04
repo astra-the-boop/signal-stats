@@ -1,6 +1,8 @@
 import express from "express";
 import {getWeekdayCount, getTotalCount, getHourlyCount, getDailyCount} from "../anal/queries";
 import "dotenv/config";
+import path from "node:path";
+import {fileURLToPath} from "node:url";
 
 function requiredEnv(key: string): string{
     const value = process.env[key];
@@ -14,6 +16,12 @@ function requiredEnv(key: string): string{
 
 export function startServer(port =requiredEnv("API_PORT")){
     const app = express();
+
+    const __filename = fileURLToPath(import.meta.url);
+    const __dirname = path.dirname(__filename);
+
+    app.use(express.static(path.resolve(__dirname, "../../public")));
+
     app.disable("x-powered-by");
 
     app.get("/api/health", (_req, res) => {
@@ -54,6 +62,6 @@ export function startServer(port =requiredEnv("API_PORT")){
     });
 
     return app.listen(Number(port), "127.0.0.1", ()=>{
-        console.log(`[api] i'm in your fucking walls http://localhost:${port}`)
+        console.log(`[api] i'm in your fucking walls http://localhost:${port}`);
     });
 }
