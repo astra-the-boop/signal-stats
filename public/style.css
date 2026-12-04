@@ -6,6 +6,16 @@ h1{
     line-height: 0;
 }
 
+#title-window{
+    width: clamp(32rem, 40%, 90rem);
+
+}
+
 #title-window-body{
     padding: 0.5rem 1.3rem;
+}
+
+#title-main{
+    width: clamp(32rem, 80%, 130rem);
+    height: 50vh;
 }
