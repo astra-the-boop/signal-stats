@@ -14,6 +14,6 @@ async function retrieveData(url){
 
 window.addEventListener('DOMContentLoaded', async () => {
     const total = await retrieveData("/api/stats/total");
-    document.getElementById("cunt").innerText = JSON.stringify(total);
+    document.getElementById("title-main-body").innerHTML = `<p>${JSON.stringify(total)}</p>`;
     console.log(JSON.stringify(total));
 });

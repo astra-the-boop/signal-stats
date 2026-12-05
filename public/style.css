@@ -8,6 +8,7 @@ h1{
 
 #title-window{
     width: clamp(32rem, 40%, 90rem);
+    margin-left: 0.5rem;
 
 }
 
@@ -16,6 +17,12 @@ h1{
 }
 
 #title-main{
-    width: clamp(32rem, 80%, 130rem);
+    width: 98vw;
     height: 50vh;
+    margin-top: 0.8rem;
+}
+
+.window p{
+    font-size: 1.2rem;
+    line-height: 0;
 }
