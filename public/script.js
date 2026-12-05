@@ -24,12 +24,12 @@ async function getDaily(){
     const body = JSON.parse(stringified).data;
     let arr = [[],[]];
     for (let i = 0; i < body.length; i++){
-        console.log(body[i]);
+        // console.log(body[i]);
         const stringified = JSON.stringify(body[i]);
         arr[0].push(JSON.parse(stringified).day);
         arr[1].push(JSON.parse(stringified).messages); //FUCK YOU WEBSTORM THIS IS REFERENCED FROM THE API FUCK YOU AND YOUR YELLOW UNDERSCORES
     }
-    console.log(arr)
+    // console.log(arr)
     return arr;
 }
 
@@ -38,4 +38,25 @@ window.addEventListener('DOMContentLoaded', async () => {
 
     document.getElementById("title-main-body").innerHTML = `<h3>TOTAL MESSAGES: ${await getTotal()}</h3>`;
     document.getElementById("title-main-body").innerHTML += `<p>${await getDaily()}</p>`;
+    document.getElementById("title-main-body").innerHTML += `<div><canvas id="chart"></canvas></div>`
+    const ctx = document.getElementById('chart');
+
+    new Chart(ctx, { //FUCK YOU WEBSTORM IT'S IMPORTED FROM THE OTHER SCRIPT KYS
+        type: 'bar',
+        data: {
+            labels: ['Red', 'Blue', 'Yellow', 'Green', 'Purple', 'Orange'],
+            datasets: [{
+                label: '# of Votes',
+                data: [12, 19, 3, 5, 2, 3],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
 });
