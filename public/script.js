@@ -22,7 +22,15 @@ async function getDaily(){
     const data = await retrieveData("/api/stats/daily");
     const stringified = JSON.stringify(data);
     const body = JSON.parse(stringified).data;
-    return JSON.stringify(body);
+    let arr = [[],[]];
+    for (let i = 0; i < body.length; i++){
+        console.log(body[i]);
+        const stringified = JSON.stringify(body[i]);
+        arr[0].push(JSON.parse(stringified).day);
+        arr[1].push(JSON.parse(stringified).messages); //FUCK YOU WEBSTORM THIS IS REFERENCED FROM THE API FUCK YOU AND YOUR YELLOW UNDERSCORES
+    }
+    console.log(arr)
+    return arr;
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
@@ -30,5 +38,4 @@ window.addEventListener('DOMContentLoaded', async () => {
 
     document.getElementById("title-main-body").innerHTML = `<h3>TOTAL MESSAGES: ${await getTotal()}</h3>`;
     document.getElementById("title-main-body").innerHTML += `<p>${await getDaily()}</p>`;
-    console.log(JSON.stringify(total));
 });
