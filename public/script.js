@@ -34,11 +34,10 @@ async function getDaily(){
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
-    // todo: add recurring promise timeout to call retrieveData() ever n seconds
     let daily = await getDaily();
     const titleMainBody = document.getElementById('title-main-body');
 
-    titleMainBody.innerHTML += `<h2>MESSAGES SENT TODAY: ${daily[1][daily[1].length-1]}</h2>`
+    titleMainBody.innerHTML += `<h2>MESSAGES SENT TODAY: <span id="msgCountToday">${daily[1][daily[1].length-1]}</span></h2>`
     titleMainBody.innerHTML += `<h4>MESSAGES SENT YESTERDAY: ${daily[1][daily[1].length-2]} <span id="msgYesterdayComparison"></span></h4>`;
     // document.getElementById("title-main-body").innerHTML += `<p>${daily}</p>`;
     if(daily[1][daily[1].length-2] > daily[1][daily[1].length-3]){
@@ -65,7 +64,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     Chart.defaults.font.family = '"Pixelated MS Sans Serif",Arial'; //FUCK YOU WEBSTORM AGAIN
     Chart.defaults.color = "#000000"
 
-    new Chart(ctx, { //FUCK YOU WEBSTORM IT'S IMPORTED FROM THE OTHER SCRIPT KYS
+    const chart = new Chart(ctx, { //FUCK YOU WEBSTORM IT'S IMPORTED FROM THE OTHER SCRIPT KYS
         type: 'bar',
         data: {
             labels: daily[0],
@@ -114,4 +113,19 @@ window.addEventListener('DOMContentLoaded', async () => {
             }
         }
     });
+
+    async function refresh(){
+        try{
+            let daily = await getDaily();
+            document.getElementById("msgCountToday").innerText = daily[1][daily[1].length - 1];
+
+            chart.data.labels = daily[0];
+            chart.data.datasets[0].data = daily[1];
+            chart.update();
+        }catch(error){
+            console.error("Refresh failed: ", error)
+        }
+        setTimeout(refresh, 10000);
+    }
+    await refresh();
 });

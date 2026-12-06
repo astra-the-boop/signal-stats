@@ -2,7 +2,7 @@ body{
     background-color: #008080;
 }
 
-h1{
+h1, h2{
     line-height: 0;
 }
 
@@ -23,7 +23,7 @@ h1{
 }
 
 #title-main-body{
-    padding: 0.5rem 1.8rem;
+    padding: 1.3rem 1.8rem;
 }
 
 .window p{
