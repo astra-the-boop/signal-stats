@@ -36,11 +36,25 @@ async function getDaily(){
 window.addEventListener('DOMContentLoaded', async () => {
     // todo: add recurring promise timeout to call retrieveData() ever n seconds
     let daily = await getDaily();
-    document.getElementById("title-main-body").innerHTML = `<h3>TOTAL MESSAGES: ${await getTotal()}</h3>`;
+    const titleMainBody = document.getElementById('title-main-body');
+
+    titleMainBody.innerHTML += `<h2>MESSAGES SENT TODAY: ${daily[1][daily[1].length-1]}</h2>`
+    titleMainBody.innerHTML += `<h4>MESSAGES SENT YESTERDAY: ${daily[1][daily[1].length-2]} <span id="msgYesterdayComparison"></span></h4>`;
     // document.getElementById("title-main-body").innerHTML += `<p>${daily}</p>`;
-    document.getElementById("title-main-body").innerHTML += `<div id="chart-container"><canvas id="chart"></canvas></div>`
+    if(daily[1][daily[1].length-2] > daily[1][daily[1].length-3]){
+        document.getElementById("msgYesterdayComparison").innerText = "▴";
+        document.getElementById("msgYesterdayComparison").style.color = "green";
+    }else if(daily[1][daily[1].length-2] < daily[1][daily[1].length-3]){
+        document.getElementById("msgYesterdayComparison").innerText = "▾";
+        document.getElementById("msgYesterdayComparison").style.color = "red";
+    }else{
+        document.getElementById("msgYesterdayComparison").innerText = "-";
+        document.getElementById("msgYesterdayComparison").style.color = "yellow";
+    }
+    titleMainBody.innerHTML += `<div id="chart-container"><canvas id="chart"></canvas></div>`;
     const ctx = document.getElementById('chart');
 
+    Chart.register(ChartDataLabels);
     Chart.defaults.font.family = '"Pixelated MS Sans Serif",Arial'; //FUCK YOU WEBSTORM AGAIN
     Chart.defaults.color = "#000000"
 
@@ -56,6 +70,11 @@ window.addEventListener('DOMContentLoaded', async () => {
             }]
         },
         options: {
+            layout: {
+              padding: {
+                  top: 25
+              }
+            },
             scales: {
                 y: {
                     title: {
@@ -74,7 +93,16 @@ window.addEventListener('DOMContentLoaded', async () => {
             plugins: {
                 legend: {
                     display: false,
-
+                },
+                datalabels: {
+                    anchor: "end",
+                    align: "top",
+                    color: "#000000",
+                    font: {
+                        family: "'Pixelated MS Sans Serif', Ariel",
+                        size: 12
+                    },
+                    formatter: (value) => value.toLocaleString()
                 }
             }
         }
