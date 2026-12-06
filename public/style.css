@@ -18,7 +18,7 @@ h1{
 
 #title-main{
     width: 98vw;
-    height: 80vh;
+    height: max(80vh, auto);
     margin-top: 0.8rem;
 }
 
@@ -32,6 +32,13 @@ h1{
 }
 
 #chart-container{
-    height: 50vh;
+    max-height: 50vh;
     margin-top: 1%;
+    margin-bottom: 1rem;
+}
+
+button.default{
+    font-size: 1rem !important;
+    padding: 0.7rem 1rem !important;
+    margin: 0.1rem 0.5rem;
 }

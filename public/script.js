@@ -52,6 +52,13 @@ window.addEventListener('DOMContentLoaded', async () => {
         document.getElementById("msgYesterdayComparison").style.color = "yellow";
     }
     titleMainBody.innerHTML += `<div id="chart-container"><canvas id="chart"></canvas></div>`;
+    titleMainBody.innerHTML += `<button class="default" id="dailyMsgsBtn">Daily messages</button>`;
+    titleMainBody.innerHTML += `<button class="default" id="msgsByWkday">Messages by weekday</button>`;
+    titleMainBody.innerHTML += `<button class="default" id="AvgMsgsByWkday">Avg messages by weekday</button>`;
+    titleMainBody.innerHTML += `<button class="default" id="TotalMsgsByWkday">Total messages by weekday</button>`;
+    titleMainBody.innerHTML += `<button class="default" id="MsgsByHr">Messages by hour</button>`;
+    titleMainBody.innerHTML += `<button class="default" id="AvgMsgsByHr">Avg messages by hour</button>`;
+    titleMainBody.innerHTML += `<button class="default" id="TotalMsgsByHr">Total messages by hour</button>`;
     const ctx = document.getElementById('chart');
 
     Chart.register(ChartDataLabels);
