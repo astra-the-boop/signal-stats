@@ -35,26 +35,46 @@ async function getDaily(){
 
 window.addEventListener('DOMContentLoaded', async () => {
     // todo: add recurring promise timeout to call retrieveData() ever n seconds
-
+    let daily = await getDaily();
     document.getElementById("title-main-body").innerHTML = `<h3>TOTAL MESSAGES: ${await getTotal()}</h3>`;
-    document.getElementById("title-main-body").innerHTML += `<p>${await getDaily()}</p>`;
-    document.getElementById("title-main-body").innerHTML += `<div><canvas id="chart"></canvas></div>`
+    // document.getElementById("title-main-body").innerHTML += `<p>${daily}</p>`;
+    document.getElementById("title-main-body").innerHTML += `<div id="chart-container"><canvas id="chart"></canvas></div>`
     const ctx = document.getElementById('chart');
+
+    Chart.defaults.font.family = '"Pixelated MS Sans Serif",Arial'; //FUCK YOU WEBSTORM AGAIN
+    Chart.defaults.color = "#000000"
 
     new Chart(ctx, { //FUCK YOU WEBSTORM IT'S IMPORTED FROM THE OTHER SCRIPT KYS
         type: 'bar',
         data: {
-            labels: ['Red', 'Blue', 'Yellow', 'Green', 'Purple', 'Orange'],
+            labels: daily[0],
             datasets: [{
-                label: '# of Votes',
-                data: [12, 19, 3, 5, 2, 3],
-                borderWidth: 1
+                label: 'Number of messages',
+                data: daily[1],
+                borderWidth: 0,
+                backgroundColor: "#010081"
             }]
         },
         options: {
             scales: {
                 y: {
-                    beginAtZero: true
+                    title: {
+                        display: true,
+                        text: "# of messages",
+                        font: {
+                            size: 17
+                        },
+                        padding: {
+                            bottom: 15
+                        }
+                    },
+                    beginAtZero: true,
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false,
+
                 }
             }
         }

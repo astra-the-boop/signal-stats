@@ -18,11 +18,17 @@ h1{
 
 #title-main{
     width: 98vw;
-    height: 50vh;
+    height: 80vh;
     margin-top: 0.8rem;
 }
 
 .window p{
     font-size: 1.2rem;
     margin: 0;
+}
+
+#chart-container{
+    height: 50vh;
+    margin-left: 1%;
+    margin-top: 3%;
 }
