@@ -29,12 +29,33 @@ export function getHourlyCount(){
 }
 
 export function getTotalCount(){
-    const res = db.prepare(`
-        SELECT COUNT(*) AS total
-        FROM messages
-    `).get() as {total: number};
+    const allTime = db.prepare(`
+    SELECT
+        COUNT(*) AS total,
+        MIN(timestamp) AS firstMsg
+    FROM messages`).get() as {
+        total: number,
+        firstMsg: number | null
+    };
 
-    return res.total;
+    const currentWeek = db.prepare(`
+    SELECT COUNT(*) AS total
+    FROM messages
+    WHERE timestamp >= (
+        strftime('%s', 'now', 'localtime', 'weekday 1', '-7 days', 'start of day')*1000
+        ) AND
+    timestamp < (
+        strftime('%s', 'now', 'localtime', 'weekday 1', 'start of day')*1000
+        );
+    `).get() as {total: number}
+
+    return {
+        allTime: {
+            total: allTime.total,
+            firstMsg: allTime.firstMsg ? new Date(allTime.firstMsg).toISOString() : null,
+        },
+        currentWeek: currentWeek.total
+    }
 }
 
 export function getWeekdayCount() {

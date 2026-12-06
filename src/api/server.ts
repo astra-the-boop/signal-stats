@@ -32,9 +32,7 @@ export function startServer(port =requiredEnv("API_PORT")){
     });
 
     app.get("/api/stats/total", (_req, res) => {
-        res.json({
-            totalMessages: getTotalCount()
-        });
+        res.json(getTotalCount());
     });
 
     app.get("/api/stats/daily", (req, res) => {
