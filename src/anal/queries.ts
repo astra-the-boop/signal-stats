@@ -1,4 +1,4 @@
-import {db} from "../database";
+import {db} from "../database/index.js";
 
 export function getDailyCount(days=30){
     return db.prepare(`
@@ -59,7 +59,7 @@ export function getTotalCount(){
 }
 
 export function getWeekdayCount() {
-    return db.prepare(`
+    const allTime = db.prepare(`
         SELECT
             CAST(strftime(
                 '%w',
@@ -72,6 +72,57 @@ export function getWeekdayCount() {
         GROUP BY weekday
         ORDER BY weekday ASC
     `).all();
+
+    const current = db.prepare(`
+        SELECT
+            CAST(strftime(
+                '%w',
+                timestamp/1000,
+                'unixepoch',
+                'localtime'
+            ) AS INTEGER) AS weekday,
+            COUNT(*) AS messages
+        FROM messages
+        WHERE timestamp >= (
+            strftime('%s', 'now', 'localtime', 'weekday 1', '-7 days', 'start of day')*1000
+        ) AND
+        timestamp < (
+            strftime('%s', 'now', 'localtime', 'weekday 1', 'start of day')*1000
+        )
+        GROUP BY weekday
+        ORDER BY weekday ASC;
+    `).all();
+
+    const avg = db.prepare(`
+        SELECT
+            weekday,
+            ROUND(AVG(messages), 2) AS average
+        FROM (
+            SELECT
+                CAST(strftime(
+                    '%w',
+                    timestamp/1000,
+                    'unixepoch',
+                    'localtime'    
+                ) AS INTEGER) AS weekday,
+            date(
+                timestamp/1000,
+                'unixepoch',
+                'localtime'
+            ) AS day,
+            COUNT(*) AS messages
+            FROM messages
+            GROUP BY day
+        )
+        GROUP BY weekday
+        ORDER BY weekday ASC
+    `).all();
+
+    return {
+        allTime: allTime,
+        current: current,
+        avg: avg
+    }
 }
 
 

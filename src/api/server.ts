@@ -1,5 +1,5 @@
 import express from "express";
-import {getWeekdayCount, getTotalCount, getHourlyCount, getDailyCount} from "../anal/queries";
+import {getWeekdayCount, getTotalCount, getHourlyCount, getDailyCount} from "../anal/queries.js";
 import "dotenv/config";
 import path from "node:path";
 import {fileURLToPath} from "node:url";

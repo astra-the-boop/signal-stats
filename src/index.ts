@@ -1,8 +1,8 @@
 import {config} from "./config.js";
-import {recordMsgs} from "./database";
+import {recordMsgs} from "./database/index.js";
 import {startListener} from "./signal/listener.js";
-import {getDailyCount, getHourlyCount, getTotalCount, getWeekdayCount} from "./anal/queries";
-import {startServer} from "./api/server";
+import {getDailyCount, getHourlyCount, getTotalCount, getWeekdayCount} from "./anal/queries.js";
+import {startServer} from "./api/server.js";
 
 console.log("starting this bitchassed fuckin thing");
 const api = startServer();
@@ -20,13 +20,13 @@ const listener = startListener(
     }
 );
 
-console.log(`Total: ${getTotalCount()}`);
-console.log("=== daily count ===");
-console.table(getDailyCount());
-console.log("=== hourly count ===");
-console.table(getHourlyCount());
-console.log("=== weekday count ===");
-console.table(getWeekdayCount());
+// console.log(`Total: ${getTotalCount()}`);
+// console.log("=== daily count ===");
+// console.table(getDailyCount());
+// console.log("=== hourly count ===");
+// console.table(getHourlyCount());
+// console.log("=== weekday count ===");
+// console.table(getWeekdayCount());
 
 process.on("SIGINT", () => {
     console.log("[app] killing myself")
