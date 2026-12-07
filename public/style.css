@@ -3,6 +3,9 @@ body{
 }
 
 h1, h2{
+    line-height: 1rem;
+}
+h4{
     line-height: 0;
 }
 

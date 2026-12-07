@@ -15,7 +15,9 @@ async function retrieveData(url){
 async function getTotal(){
     const data = await retrieveData("/api/stats/total");
     const stringified = JSON.stringify(data);
-    return JSON.parse(stringified).totalMessages;
+    const allTime = JSON.parse(stringified).allTime;
+    const allTimeStringified = JSON.stringify(allTime);
+    return [JSON.parse(allTimeStringified).total, new Date(JSON.parse(allTimeStringified).firstMsg).toLocaleDateString("en-UK")];
 }
 
 async function getDaily(){
@@ -39,6 +41,7 @@ window.addEventListener('DOMContentLoaded', async () => {
 
     titleMainBody.innerHTML += `<h2>MESSAGES SENT TODAY: <span id="msgCountToday">${daily[1][daily[1].length-1]}</span></h2>`
     titleMainBody.innerHTML += `<h4>MESSAGES SENT YESTERDAY: ${daily[1][daily[1].length-2]} <span id="msgYesterdayComparison"></span></h4>`;
+    titleMainBody.innerHTML += `<h4>TOTAL MSGS SENT SINCE ${(await getTotal())[1]}: ${(await getTotal())[0]}`;
     // document.getElementById("title-main-body").innerHTML += `<p>${daily}</p>`;
     if(daily[1][daily[1].length-2] > daily[1][daily[1].length-3]){
         document.getElementById("msgYesterdayComparison").innerText = "▴";
