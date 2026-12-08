@@ -35,13 +35,22 @@ async function getDaily(){
     return arr;
 }
 
+async function getCurrentWeek(){
+    const data = await retrieveData("/api/stats/weekday");
+    const stringified = JSON.stringify(data);
+    const current = JSON.parse(stringified).current;
+    const currentStringified = JSON.stringify(current);
+    const body = JSON.parse(currentStringified);
+
+}
+
 window.addEventListener('DOMContentLoaded', async () => {
     let daily = await getDaily();
     const titleMainBody = document.getElementById('title-main-body');
 
     titleMainBody.innerHTML += `<h2>MESSAGES SENT TODAY: <span id="msgCountToday">${daily[1][daily[1].length-1]}</span></h2>`
     titleMainBody.innerHTML += `<h4>MESSAGES SENT YESTERDAY: ${daily[1][daily[1].length-2]} <span id="msgYesterdayComparison"></span></h4>`;
-    titleMainBody.innerHTML += `<h4>TOTAL MSGS SENT SINCE ${(await getTotal())[1]}: ${(await getTotal())[0]}`;
+    titleMainBody.innerHTML += `<h4>TOTAL MSGS SENT SINCE ${(await getTotal())[1]}: <span id="msgTotalCount">${(await getTotal())[0]}</span>`;
     // document.getElementById("title-main-body").innerHTML += `<p>${daily}</p>`;
     if(daily[1][daily[1].length-2] > daily[1][daily[1].length-3]){
         document.getElementById("msgYesterdayComparison").innerText = "▴";
@@ -121,6 +130,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         try{
             let daily = await getDaily();
             document.getElementById("msgCountToday").innerText = daily[1][daily[1].length - 1];
+            document.getElementById("msgTotalCount").innerText = (await getTotal())[0]
 
             chart.data.labels = daily[0];
             chart.data.datasets[0].data = daily[1];

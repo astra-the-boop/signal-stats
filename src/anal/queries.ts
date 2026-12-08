@@ -74,23 +74,41 @@ export function getWeekdayCount() {
     `).all();
 
     const current = db.prepare(`
-        SELECT
-            CAST(strftime(
-                '%w',
-                timestamp/1000,
-                'unixepoch',
-                'localtime'
-            ) AS INTEGER) AS weekday,
-            COUNT(*) AS messages
-        FROM messages
-        WHERE timestamp >= (
-            strftime('%s', 'now', 'localtime', 'weekday 1', '-7 days', 'start of day')*1000
-        ) AND
-        timestamp < (
-            strftime('%s', 'now', 'localtime', 'weekday 1', 'start of day')*1000
+        WITH RECURSIVE weekdays(weekday) AS (
+            VALUES (0)
+            UNION ALL
+            SELECT weekday + 1
+            FROM weekdays
+            WHERE weekday < 6    
+        ),
+        latestDates AS (
+            SELECT 
+                weekday,
+                date('now', 'localtime', '-' || (
+                        (CAST(strftime('%w', 'now', 'localtime') AS INTEGER)
+                    - weekday + 7) % 7
+                    ) || ' days'
+                ) AS day
+            FROM weekdays
+        ),
+        daily AS (
+            SELECT
+                date(
+                    timestamp/1000,
+                    'unixepoch',
+                    'localtime'
+                    ) AS day,
+                COUNT(*) AS messages
+                FROM messages
+                GROUP BY day
         )
-        GROUP BY weekday
-        ORDER BY weekday ASC;
+    
+        SELECT
+            latestDates.weekday,
+            COALESCE(daily.messages, 0) AS messages
+        FROM latestDates
+        LEFT JOIN daily ON latestDates.day = daily.day
+        ORDER BY latestDates.weekday ASC
     `).all();
 
     const avg = db.prepare(`
