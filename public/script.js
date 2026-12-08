@@ -37,16 +37,22 @@ async function getDaily(){
 
 async function getCurrentWeek(){
     const data = await retrieveData("/api/stats/weekday");
-    const stringified = JSON.stringify(data);
-    const current = JSON.parse(stringified).current;
-    const currentStringified = JSON.stringify(current);
-    const body = JSON.parse(currentStringified);
+    const current = data.current;
 
+    let arr = [];
+
+    for (let i = 0; i < current.length; i++){
+        arr.push(current[i].messages);
+    }
+
+    return arr
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
     let daily = await getDaily();
     const titleMainBody = document.getElementById('title-main-body');
+    // console.log("fsdklajf");
+    // console.log((await getCurrentWeek())[1]);
 
     titleMainBody.innerHTML += `<h2>MESSAGES SENT TODAY: <span id="msgCountToday">${daily[1][daily[1].length-1]}</span></h2>`
     titleMainBody.innerHTML += `<h4>MESSAGES SENT YESTERDAY: ${daily[1][daily[1].length-2]} <span id="msgYesterdayComparison"></span></h4>`;
