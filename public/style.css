@@ -5,8 +5,15 @@ body{
 h1, h2{
     line-height: 1rem;
 }
-h4{
-    line-height: 0;
+
+#title-main-body h2{
+    line-height: 2.5rem;
+    margin: 1rem 0 -0.5rem 0;
+}
+
+#title-main-body h4{
+    line-height: 2rem;
+    margin: 1rem 0 -0.8rem 0;
 }
 
 #title-window{

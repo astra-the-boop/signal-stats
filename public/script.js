@@ -50,24 +50,27 @@ async function getCurrentWeek(){
 
 window.addEventListener('DOMContentLoaded', async () => {
     let daily = await getDaily();
+    let currentWeekdays = await getCurrentWeek();
     const titleMainBody = document.getElementById('title-main-body');
-    // console.log("fsdklajf");
-    // console.log((await getCurrentWeek())[1]);
 
-    titleMainBody.innerHTML += `<h2>MESSAGES SENT TODAY: <span id="msgCountToday">${daily[1][daily[1].length-1]}</span></h2>`
-    titleMainBody.innerHTML += `<h4>MESSAGES SENT YESTERDAY: ${daily[1][daily[1].length-2]} <span id="msgYesterdayComparison"></span></h4>`;
-    titleMainBody.innerHTML += `<h4>TOTAL MSGS SENT SINCE ${(await getTotal())[1]}: <span id="msgTotalCount">${(await getTotal())[0]}</span>`;
-    // document.getElementById("title-main-body").innerHTML += `<p>${daily}</p>`;
-    if(daily[1][daily[1].length-2] > daily[1][daily[1].length-3]){
-        document.getElementById("msgYesterdayComparison").innerText = "▴";
-        document.getElementById("msgYesterdayComparison").style.color = "green";
-    }else if(daily[1][daily[1].length-2] < daily[1][daily[1].length-3]){
-        document.getElementById("msgYesterdayComparison").innerText = "▾";
-        document.getElementById("msgYesterdayComparison").style.color = "red";
-    }else{
-        document.getElementById("msgYesterdayComparison").innerText = "-";
-        document.getElementById("msgYesterdayComparison").style.color = "yellow";
-    }
+    // titleMainBody.innerHTML += `<h2>MESSAGES SENT TODAY: <span id="msgCountToday">${daily[1][daily[1].length-1]}</span></h2>`
+    // titleMainBody.innerHTML += `<h4>MESSAGES SENT YESTERDAY: ${daily[1][daily[1].length-2]} <span id="msgYesterdayComparison"></span></h4>`;
+    // titleMainBody.innerHTML += `<h4>TOTAL MSGS SENT SINCE ${(await getTotal())[1]}: <span id="msgTotalCount">${(await getTotal())[0]}</span>`;
+
+    titleMainBody.innerHTML += `<h2>AVERAGE MESSAGES SENT DAILY THIS WEEK: <span id="avgMsgSentCurrentWk">${Math.round(currentWeekdays.reduce((a, b) => a + b) / currentWeekdays.length)}</span></h2>`
+    titleMainBody.innerHTML += `<h4>${["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][currentWeekdays.indexOf(Math.max(...currentWeekdays))]} WAS THE MOST ACTIVE DAY THIS WEEK WITH ${Math.max(...currentWeekdays)} MESSAGES`;
+    titleMainBody.innerHTML += `<h4>${["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][currentWeekdays.indexOf(Math.min(...currentWeekdays))]} WAS THE LEAST ACTIVE DAY THIS WEEK WITH ${Math.min(...currentWeekdays)} MESSAGES`;
+
+    // if(daily[1][daily[1].length-2] > daily[1][daily[1].length-3]){
+    //     document.getElementById("msgYesterdayComparison").innerText = "▴";
+    //     document.getElementById("msgYesterdayComparison").style.color = "green";
+    // }else if(daily[1][daily[1].length-2] < daily[1][daily[1].length-3]){
+    //     document.getElementById("msgYesterdayComparison").innerText = "▾";
+    //     document.getElementById("msgYesterdayComparison").style.color = "red";
+    // }else{
+    //     document.getElementById("msgYesterdayComparison").innerText = "-";
+    //     document.getElementById("msgYesterdayComparison").style.color = "yellow";
+    // }
     titleMainBody.innerHTML += `<div id="chart-container"><canvas id="chart"></canvas></div>`;
     titleMainBody.innerHTML += `<button class="default" id="dailyMsgsBtn">Daily messages</button>`;
     titleMainBody.innerHTML += `<button class="default" id="msgsByWkday">Messages by weekday</button>`;
