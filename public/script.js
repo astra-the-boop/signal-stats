@@ -55,9 +55,9 @@ window.addEventListener('DOMContentLoaded', async () => {
 
     let displayMode = "dailyMsgs";
 
-    titleMainBody.innerHTML += `<h2>MESSAGES SENT TODAY: <span id="msgCountToday">${daily[1][daily[1].length-1]}</span></h2>`
-    titleMainBody.innerHTML += `<h4>MESSAGES SENT YESTERDAY: ${daily[1][daily[1].length-2]} <span id="msgYesterdayComparison"></span></h4>`;
-    titleMainBody.innerHTML += `<h4>TOTAL MSGS SENT SINCE ${(await getTotal())[1]}: <span id="msgTotalCount">${(await getTotal())[0]}</span>`;
+    titleMainBody.innerHTML += `<h2 id="data-text-1">MESSAGES SENT TODAY: <span id="msgCountToday">${daily[1][daily[1].length-1]}</span></h2>`
+    titleMainBody.innerHTML += `<h4 id="data-text-2">MESSAGES SENT YESTERDAY: ${daily[1][daily[1].length-2]} <span id="msgYesterdayComparison"></span></h4>`;
+    titleMainBody.innerHTML += `<h4 id="data-text-3">TOTAL MSGS SENT SINCE ${(await getTotal())[1]}: <span id="msgTotalCount">${(await getTotal())[0]}</span>`;
 
     // titleMainBody.innerHTML += `<h2>AVERAGE MESSAGES SENT DAILY THIS WEEK: <span id="avgMsgSentCurrentWk">${Math.round(currentWeekdays.reduce((a, b) => a + b) / currentWeekdays.length)}</span></h2>`
     // titleMainBody.innerHTML += `<h4>${["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][currentWeekdays.indexOf(Math.max(...currentWeekdays))]} WAS THE MOST ACTIVE DAY THIS WEEK WITH ${Math.max(...currentWeekdays)} MESSAGES`;
@@ -137,15 +137,39 @@ window.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    document.getElementById("dailyMsgsBtn").addEventListener("click", async () => {
-        titleMainBody.innerHTML = "";
-        displayMode = "dailyMsgs";
+    async function changeDisplay(mode){
+        displayMode = mode;
 
-        //just make it a fuckign function omfg ksfakfsfsklnafsglknfaslnkfsnfsjnlfvljnfdlnfasvvfslkn
+        let labels = [];
+        let values = [];
+        let chartTitle = "";
+
+        if(mode === "dailyMsgs"){
+            const daily = await getDaily();
+
+            labels = daily[0];
+            values = daily[1];
+            chartTitle = "# of messages";
+        }else if (mode === "msgsByWkday"){
+            values = await getCurrentWeek();
+            labels = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+            chartTitle = "# of messages";
+        }
+
+        chart.data.labels = labels;
+        chart.data.datasets[0].data = values;
+        chart.options.scales.y.title.text = chartTitle;
+
+        chart.update();
+    }
+
+
+    document.getElementById("dailyMsgsBtn").addEventListener("click", async () => {
+        await changeDisplay("dailyMsgs");
     });
 
-    document.getElementById("dailyMsgsBtn").addEventListener("click", async () => {
-        displayMode = "dailyMsgs";
+    document.getElementById("msgsByWkday").addEventListener("click", async () => {
+        await changeDisplay("msgsByWkday")
     });
 
     async function refresh(){
