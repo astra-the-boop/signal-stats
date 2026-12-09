@@ -1,3 +1,9 @@
+//TODO:
+// Hypothesis: the damn thing doesn't know what day it's on.
+// To do: find out whether the hyp is true or not n fuckin fix it
+// Fix: fill out days with 0 msgs as {date: yyyy-mm-dd, msgs: 0} or something
+
+
 async function retrieveData(url){
     try{
         const response = await fetch(url);
@@ -185,14 +191,19 @@ window.addEventListener('DOMContentLoaded', async () => {
             dataText2.innerHTML = `<span id="mostActiveWkday">${["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][currentWeekdays.indexOf(Math.max(...currentWeekdays))]}</span> WAS THE MOST ACTIVE DAY THIS WEEK WITH <span id="mostActiveWkdayVal">${Math.max(...currentWeekdays)}</span> MESSAGES`;
             dataText3.innerHTML = `<span id="leastActiveWkday">${["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][currentWeekdays.indexOf(Math.min(...currentWeekdays))]}</span> WAS THE LEAST ACTIVE DAY THIS WEEK WITH <span id="leastActiveWkdayVal">${Math.min(...currentWeekdays)}</span> MESSAGES`;
 
-            values = await getCurrentWeek();
+            values = currentWeekdays;
             labels = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
             chartTitle = "# of messages";
         }else if (mode === "TotalMsgsByWkday"){
             const totalWeekdays = await getAllTimeWeek();
 
-            //TODO: idk what do i put on the <h2> anyway?????
-
+            dataText1.innerHTML = `AVERAGE MESSAGES SENT DAILY: <span id="avgMsgSentDaily"></span>`;
+            //TODO: do this shit i'm not in the state to do fucking mathematics rn
+            // or just well, figure this entire shit out, i'm too sleepy for this crap
+            dataText2.innerHTML = ``;
+            values = totalWeekdays;
+            labels = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+            chartTitle = "total # of messages";
         }
 
         chart.data.labels = labels;
@@ -210,6 +221,10 @@ window.addEventListener('DOMContentLoaded', async () => {
     document.getElementById("msgsByWkday").addEventListener("click", async () => {
         await changeDisplay("msgsByWkday")
     });
+
+    document.getElementById("TotalMsgsByWkday").addEventListener("click", async () => {
+        await changeDisplay("TotalMsgsByWkday");
+    })
 
     async function refresh(){
         try{
