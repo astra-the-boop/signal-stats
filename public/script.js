@@ -48,9 +48,20 @@ async function getCurrentWeek(){
     return arr
 }
 
+async function getAllTimeWeek(){
+    const data = await retrieveData("/api/stats/weekday");
+    const allTime = data.allTime;
+
+    let arr = [];
+    for (let i = 0; i < allTime.length; i++){
+        arr.push(allTime[i].messages); //fuck off webstorm and your yellow swigglies
+    }
+
+    return arr;
+}
+
 window.addEventListener('DOMContentLoaded', async () => {
     let daily = await getDaily();
-    let currentWeekdays = await getCurrentWeek();
     const titleMainBody = document.getElementById('title-main-body');
 
     let displayMode = "dailyMsgs";
@@ -59,11 +70,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     titleMainBody.innerHTML += `<h4 id="data-text-2">MESSAGES SENT YESTERDAY: ${daily[1][daily[1].length-2]} <span id="msgYesterdayComparison"></span></h4>`;
     titleMainBody.innerHTML += `<h4 id="data-text-3">TOTAL MSGS SENT SINCE ${(await getTotal())[1]}: <span id="msgTotalCount">${(await getTotal())[0]}</span>`;
 
-    // titleMainBody.innerHTML += `<h2>AVERAGE MESSAGES SENT DAILY THIS WEEK: <span id="avgMsgSentCurrentWk">${Math.round(currentWeekdays.reduce((a, b) => a + b) / currentWeekdays.length)}</span></h2>`
-    // titleMainBody.innerHTML += `<h4>${["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][currentWeekdays.indexOf(Math.max(...currentWeekdays))]} WAS THE MOST ACTIVE DAY THIS WEEK WITH ${Math.max(...currentWeekdays)} MESSAGES`;
-    // titleMainBody.innerHTML += `<h4>${["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][currentWeekdays.indexOf(Math.min(...currentWeekdays))]} WAS THE LEAST ACTIVE DAY THIS WEEK WITH ${Math.min(...currentWeekdays)} MESSAGES`;
-
-    if(daily[1][daily[1].length-2] > daily[1][daily[1].length-3]){
+    if(daily[1][daily[1].length-2] > daily[1][daily[1].length-3]){ //aaaaaaaa yellow swigglies
         document.getElementById("msgYesterdayComparison").innerText = "▴";
         document.getElementById("msgYesterdayComparison").style.color = "green";
     }else if(daily[1][daily[1].length-2] < daily[1][daily[1].length-3]){
@@ -85,7 +92,11 @@ window.addEventListener('DOMContentLoaded', async () => {
 
     Chart.register(ChartDataLabels);
     Chart.defaults.font.family = '"Pixelated MS Sans Serif",Arial'; //FUCK YOU WEBSTORM AGAIN
-    Chart.defaults.color = "#000000"
+    Chart.defaults.color = "#000000";
+
+    const dataText1 = document.getElementById("data-text-1");
+    const dataText2 = document.getElementById("data-text-2");
+    const dataText3 = document.getElementById("data-text-3");
 
     const chart = new Chart(ctx, { //FUCK YOU WEBSTORM IT'S IMPORTED FROM THE OTHER SCRIPT KYS
         type: 'bar',
@@ -147,13 +158,41 @@ window.addEventListener('DOMContentLoaded', async () => {
         if(mode === "dailyMsgs"){
             const daily = await getDaily();
 
+            dataText1.innerHTML = `MESSAGES SENT TODAY: <span id="msgCountToday">${daily[1][daily[1].length-1]}</span>`;
+            dataText2.innerHTML = `MESSAGES SENT YESTERDAY: ${daily[1][daily[1].length-2]} <span id="msgYesterdayComparison"></span>`;
+            dataText3.innerHTML = `TOTAL MSGS SENT SINCE ${(await getTotal())[1]}: <span id="msgTotalCount">${(await getTotal())[0]}</span>`;
+
+            if(daily[1][daily[1].length-2] > daily[1][daily[1].length-3]){ //webstorm is yelling at me that this is a duplicate,
+                document.getElementById("msgYesterdayComparison").innerText = "▴";//i know i'm just not bothered to make it a damn function
+                document.getElementById("msgYesterdayComparison").style.color = "green";//i'm so fuckign sleepy rn
+            }else if(daily[1][daily[1].length-2] < daily[1][daily[1].length-3]){//get me some sleeperies
+                document.getElementById("msgYesterdayComparison").innerText = "▾";
+                document.getElementById("msgYesterdayComparison").style.color = "red";
+            }else{
+                document.getElementById("msgYesterdayComparison").innerText = "-";
+                document.getElementById("msgYesterdayComparison").style.color = "yellow";
+            }
+
             labels = daily[0];
             values = daily[1];
             chartTitle = "# of messages";
         }else if (mode === "msgsByWkday"){
+            const currentWeekdays = await getCurrentWeek();
+            //TODO:
+            // [ average messages sent daily to move -> average weekdays mode]
+            dataText1.innerHTML = `TOTAL MESSAGES SENT DAILY THIS WEEK: <span id="totalWkMsgCount">${currentWeekdays.reduce((acc, a) => acc+a, 0)}</span>`;
+            //dataText1.innerHTML = `AVERAGE MESSAGES SENT DAILY THIS WEEK: <span id="avgMsgSentCurrentWk">${Math.round(currentWeekdays.reduce((a, b) => a + b) / currentWeekdays.length)}</span>`;
+            dataText2.innerHTML = `<span id="mostActiveWkday">${["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][currentWeekdays.indexOf(Math.max(...currentWeekdays))]}</span> WAS THE MOST ACTIVE DAY THIS WEEK WITH <span id="mostActiveWkdayVal">${Math.max(...currentWeekdays)}</span> MESSAGES`;
+            dataText3.innerHTML = `<span id="leastActiveWkday">${["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][currentWeekdays.indexOf(Math.min(...currentWeekdays))]}</span> WAS THE LEAST ACTIVE DAY THIS WEEK WITH <span id="leastActiveWkdayVal">${Math.min(...currentWeekdays)}</span> MESSAGES`;
+
             values = await getCurrentWeek();
             labels = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
             chartTitle = "# of messages";
+        }else if (mode === "TotalMsgsByWkday"){
+            const totalWeekdays = await getAllTimeWeek();
+
+            //TODO: idk what do i put on the <h2> anyway?????
+
         }
 
         chart.data.labels = labels;
@@ -174,13 +213,24 @@ window.addEventListener('DOMContentLoaded', async () => {
 
     async function refresh(){
         try{
-            let daily = await getDaily();
-            document.getElementById("msgCountToday").innerText = daily[1][daily[1].length - 1];
-            document.getElementById("msgTotalCount").innerText = (await getTotal())[0]
+            if(displayMode === "dailyMsgs"){
+                const daily = await getDaily();
+                document.getElementById("msgCountToday").innerText = daily[1][daily[1].length - 1];
+                document.getElementById("msgTotalCount").innerText = (await getTotal())[0];
 
-            chart.data.labels = daily[0];
-            chart.data.datasets[0].data = daily[1];
-            chart.update();
+                chart.data.labels = daily[0];
+                chart.data.datasets[0].data = daily[1];
+                chart.update();
+            }else if(displayMode === "msgsByWkday"){
+                const currentWeekdays = await getCurrentWeek();
+                document.getElementById("totalWkMsgCount").innerText = currentWeekdays.reduce((acc, a) => acc+a, 0); //idk why my ide is saying this shit's fucked i'm just gonna ignore it
+                document.getElementById("mostActiveWkday").innerText = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][currentWeekdays.indexOf(Math.max(...currentWeekdays))];
+                document.getElementById("mostActiveWkdayVal").innerText = Math.max(...currentWeekdays);//this asw idk why it is doing that
+                document.getElementById("leastActiveWkday").innerText = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][currentWeekdays.indexOf(Math.min(...currentWeekdays))];
+                document.getElementById("leastActiveWkdayVal").innerText = Math.min(...currentWeekdays); //i'm too tired for this, i need a 30 hour nap
+                chart.data.datasets[0].data = currentWeekdays;
+                chart.update();
+            }
         }catch(error){
             console.error("Refresh failed: ", error)
         }
