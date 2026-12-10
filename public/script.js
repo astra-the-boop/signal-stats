@@ -1,7 +1,7 @@
 //TODO:
-// Hypothesis: the damn thing doesn't know what day it's on.
+// Hypothesis: the damn thing doesn't know what day it's on, and assumes the latest record is "today"
 // To do: find out whether the hyp is true or not n fuckin fix it
-// Fix: fill out days with 0 msgs as {date: yyyy-mm-dd, msgs: 0} or something
+// Fix: fill out days with 0 msgs as {date: yyyy-mm-dd, msgs: 0} or something and also double check when "yesterday" is.
 
 
 async function retrieveData(url){
@@ -186,7 +186,7 @@ window.addEventListener('DOMContentLoaded', async () => {
             const currentWeekdays = await getCurrentWeek();
             //TODO:
             // [ average messages sent daily to move -> average weekdays mode]
-            dataText1.innerHTML = `TOTAL MESSAGES SENT DAILY THIS WEEK: <span id="totalWkMsgCount">${currentWeekdays.reduce((acc, a) => acc+a, 0)}</span>`;
+            dataText1.innerHTML = `TOTAL MESSAGES SENT THIS WEEK: <span id="totalWkMsgCount">${currentWeekdays.reduce((acc, a) => acc+a, 0)}</span>`;
             //dataText1.innerHTML = `AVERAGE MESSAGES SENT DAILY THIS WEEK: <span id="avgMsgSentCurrentWk">${Math.round(currentWeekdays.reduce((a, b) => a + b) / currentWeekdays.length)}</span>`;
             dataText2.innerHTML = `<span id="mostActiveWkday">${["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][currentWeekdays.indexOf(Math.max(...currentWeekdays))]}</span> WAS THE MOST ACTIVE DAY THIS WEEK WITH <span id="mostActiveWkdayVal">${Math.max(...currentWeekdays)}</span> MESSAGES`;
             dataText3.innerHTML = `<span id="leastActiveWkday">${["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][currentWeekdays.indexOf(Math.min(...currentWeekdays))]}</span> WAS THE LEAST ACTIVE DAY THIS WEEK WITH <span id="leastActiveWkdayVal">${Math.min(...currentWeekdays)}</span> MESSAGES`;
@@ -196,11 +196,13 @@ window.addEventListener('DOMContentLoaded', async () => {
             chartTitle = "# of messages";
         }else if (mode === "TotalMsgsByWkday"){
             const totalWeekdays = await getAllTimeWeek();
+            const currentWeekdays = await getCurrentWeek();
 
-            dataText1.innerHTML = `AVERAGE MESSAGES SENT DAILY: <span id="avgMsgSentDaily"></span>`;
+            dataText1.innerHTML = ``;
             //TODO: do this shit i'm not in the state to do fucking mathematics rn
             // or just well, figure this entire shit out, i'm too sleepy for this crap
-            dataText2.innerHTML = ``;
+            dataText2.innerHTML = `<span id="mostActiveWkdayAllTime">${["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][totalWeekdays.indexOf(Math.max(...totalWeekdays))]}</span> WAS THE MOST ACTIVE DAY WITH `;
+            dataText3.innerHTML = ``;
             values = totalWeekdays;
             labels = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
             chartTitle = "total # of messages";
@@ -245,6 +247,9 @@ window.addEventListener('DOMContentLoaded', async () => {
                 document.getElementById("leastActiveWkdayVal").innerText = Math.min(...currentWeekdays); //i'm too tired for this, i need a 30 hour nap
                 chart.data.datasets[0].data = currentWeekdays;
                 chart.update();
+            }else if(displayMode === "TotalMsgsByWkday"){
+                const totalWeekdays = await getAllTimeWeek();
+
             }
         }catch(error){
             console.error("Refresh failed: ", error)
