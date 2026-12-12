@@ -154,3 +154,6 @@ export function startListener(
         }
     };
 }
+
+//TODO: so fucking apparently if you leave signal-cli on for too long it uses a shitload of fucking RAM...
+// that's great..
