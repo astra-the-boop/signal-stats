@@ -156,4 +156,4 @@ export function startListener(
 }
 
 //TODO: so fucking apparently if you leave signal-cli on for too long it uses a shitload of fucking RAM...
-// that's great..
+// why is it using 5 fucking gigabytes of memory... is there any way to fix this shit

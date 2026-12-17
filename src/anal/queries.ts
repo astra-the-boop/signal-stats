@@ -13,6 +13,10 @@ export function getDailyCount(days=30){
 }
 
 export function getHourlyCount(){
+    //TODO: modify this to return:
+    // - amt of msgs for each hr over past day / 24h
+    // - total msgs for each hr over past n?
+    // - avg amt of msgs for each hr over all time
     return db.prepare(`
         SELECT
             CAST(strftime(
@@ -25,7 +29,11 @@ export function getHourlyCount(){
         FROM messages
         GROUP BY hour
         ORDER BY hour ASC
-    `).all()
+    `).all();
+
+    //TODO: future additions:
+    // return msgs per hr for the past n days (maybe 3-7?)
+    // display in multi-column bar chart on front end
 }
 
 export function getTotalCount(){

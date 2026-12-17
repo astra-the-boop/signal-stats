@@ -7,12 +7,10 @@
 async function retrieveData(url){
     try{
         const response = await fetch(url);
-
         if(!response.ok){
             throw new Error(`HTTP error (status: ${response.status}, statusText: ${response.statusText})`);
         }
         return await response.json();
-
     }catch(error){
         console.log("Failed to fetch JSON: ", error)
     }
@@ -32,50 +30,54 @@ async function getDaily(){
     const body = JSON.parse(stringified).data;
     let arr = [[],[]];
     for (let i = 0; i < body.length; i++){
-        // console.log(body[i]);
         const stringified = JSON.stringify(body[i]);
         arr[0].push(JSON.parse(stringified).day);
         arr[1].push(JSON.parse(stringified).messages); //FUCK YOU WEBSTORM THIS IS REFERENCED FROM THE API FUCK YOU AND YOUR YELLOW UNDERSCORES
     }
-    // console.log(arr)
     return arr;
 }
 
 async function getCurrentWeek(){
     const data = await retrieveData("/api/stats/weekday");
     const current = data.current;
-
     let arr = [];
-
     for (let i = 0; i < current.length; i++){
         arr.push(current[i].messages);
     }
-
     return arr
 }
 
 async function getAllTimeWeek(){
     const data = await retrieveData("/api/stats/weekday");
     const allTime = data.allTime;
-
     let arr = [];
     for (let i = 0; i < allTime.length; i++){
         arr.push(allTime[i].messages); //fuck off webstorm and your yellow swigglies
     }
-
     return arr;
 }
 
 async function getAvgWkday(){
-    const data = retrieveData("/api/stats/weekday");
+    const data = await retrieveData("/api/stats/weekday");
     const avg = data.avg;
-
     let arr = [];
     for (let i = 0; i < avg.length; i++){
-        arr.push(avg[i].messages);
+        console.log(avg[i]);
+        arr.push(avg[i].average);
     }
-
     return arr;
+}
+
+async function getCurrentMsgsByHr(){
+    const data = await retrieveData();
+}
+
+async function getAvgMsgsByHr(){
+
+}
+
+async function getTotalMsgsByHr(){
+
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
@@ -196,8 +198,6 @@ window.addEventListener('DOMContentLoaded', async () => {
             chartTitle = "# of messages";
         }else if (mode === "msgsByWkday"){
             const currentWeekdays = await getCurrentWeek();
-            //TODO:
-            // [ average messages sent daily to move -> average weekdays mode]
             dataText1.innerHTML = `TOTAL MESSAGES SENT THIS WEEK: <span id="totalWkMsgCount">${currentWeekdays.reduce((acc, a) => acc+a, 0)}</span>`;
             //dataText1.innerHTML = `AVERAGE MESSAGES SENT DAILY THIS WEEK: <span id="avgMsgSentCurrentWk">${Math.round(currentWeekdays.reduce((a, b) => a + b) / currentWeekdays.length)}</span>`;
             dataText2.innerHTML = `<span id="mostActiveWkday">${["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][currentWeekdays.indexOf(Math.max(...currentWeekdays))]}</span> WAS THE MOST ACTIVE DAY THIS WEEK WITH <span id="mostActiveWkdayVal">${Math.max(...currentWeekdays)}</span> MESSAGES`;
@@ -209,8 +209,8 @@ window.addEventListener('DOMContentLoaded', async () => {
         }else if (mode === "TotalMsgsByWkday"){
             const totalWeekdays = await getAllTimeWeek();
 
-            dataText1.innerHTML = `<span id="allTimeMostActiveWkday">${["SUNDAY", "MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"][totalWeekdays.indexOf(Math.max(...totalWeekdays))]}</span> IS THE MOST ACTIVE WEEKDAY WITH <span id="allTimeMostActiveWkdayVal">${Math.max(...totalWeekdays)}</span> TOTAL MSGS`;
-            dataText2.innerHTML = `<span id="allTimeLeastActiveWkday">${["SUNDAY", "MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"][totalWeekdays.indexOf(Math.min(...totalWeekdays))]}</span> IS THE LEAST ACTIVE WEEKDAY WITH <span id="allTimeLeastActiveWkdayVal">${Math.min(...totalWeekdays)}</span> TOTAL MESSAGES`;
+            dataText1.innerHTML = `<span id="allTimeMostActiveWkday">${["SUNDAY", "MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"][totalWeekdays.indexOf(Math.max(...totalWeekdays))]}</span> HAD THE MOST MESSAGES WITH <span id="allTimeMostActiveWkdayVal">${Math.max(...totalWeekdays)}</span> TOTAL MSGS`;
+            dataText2.innerHTML = `<span id="allTimeLeastActiveWkday">${["SUNDAY", "MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"][totalWeekdays.indexOf(Math.min(...totalWeekdays))]}</span> HAD THE LEAST MESSAGES WITH <span id="allTimeLeastActiveWkdayVal">${Math.min(...totalWeekdays)}</span> TOTAL MESSAGES`;
             dataText3.innerHTML = `TOTAL DIFFERENCE BETWEEN MOST ACTIVE AND LEAST ACTIVE WEEKDAY IS <span id="allTimeDeltaActivity">${Math.max(...totalWeekdays) - Math.min(...totalWeekdays)}</span> MESSAGES`;
             values = totalWeekdays;
             labels = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
@@ -218,7 +218,15 @@ window.addEventListener('DOMContentLoaded', async () => {
         }else if(mode === "AvgMsgsByWkday"){
             const avgWeekdays = await getAvgWkday();
 
-            //TODO: finish this shit
+            console.log(avgWeekdays);
+
+            dataText1.innerHTML = `ON AVERAGE, <span id="avgMessagesSentDaily">${Math.round(avgWeekdays.reduce((acc, a) => acc+a, 0))}</span> MESSAGES ARE SENT EACH DAY.`;
+            dataText2.innerHTML = `<span id="avgMostActiveWkday">${["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"][avgWeekdays.indexOf(Math.max(...avgWeekdays))]}</span> IS THE MOST ACTIVE WEEKDAY WITH <span id="avgMostActiveWkdayVal">${Math.round(Math.max(...avgWeekdays))}</span> MSGS ON AVG`;
+            dataText3.innerHTML = `<span id="avgLeastActiveWkday">${["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"][avgWeekdays.indexOf(Math.min(...avgWeekdays))]}</span> IS THE LEAST ACTIVE WEEKDAY WITH <span id="avgLeastActiveWkdayVal">${Math.round(Math.min(...avgWeekdays))}</span> MSGS ON AVG`;
+
+            values = avgWeekdays;
+            labels = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+            chartTitle = "average # of messages";
         }
 
         chart.data.labels = labels;
@@ -239,7 +247,13 @@ window.addEventListener('DOMContentLoaded', async () => {
 
     document.getElementById("TotalMsgsByWkday").addEventListener("click", async () => {
         await changeDisplay("TotalMsgsByWkday");
-    })
+    });
+
+    document.getElementById("AvgMsgsByWkday").addEventListener("click", async () => {
+        console.log("sfakjfsjadk")
+        await changeDisplay("AvgMsgsByWkday");
+    });
+
 
     async function refresh(){
         try{
@@ -268,7 +282,19 @@ window.addEventListener('DOMContentLoaded', async () => {
                 document.getElementById("allTimeLeastActiveWkday").innerText = ["SUNDAY", "MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"][totalWeekdays.indexOf(Math.min(...totalWeekdays))];
                 document.getElementById("allTimeLeastActiveWkdayVal").innerText = Math.min(...totalWeekdays);
                 document.getElementById("allTimeDeltaActivity").innerText = Math.max(...totalWeekdays) - Math.min(...totalWeekdays); //fuck this shit man
-                chart.date.dataset[0].data = totalWeekdays;
+
+                chart.data.dataset[0].data = totalWeekdays;
+                chart.update();
+            }else if(displayMode === "AvgMsgsByWkday"){
+                const avgWeekdays = await getAvgWkday();
+
+                document.getElementById("avgMessagesSentDaily").innerText = Math.round(avgWeekdays.reduce((acc, a) => acc + a, 0)); //piss yellow lines
+                document.getElementById("avgMostActiveWkday").innerText = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][avgWeekdays.indexOf(Math.max(...avgWeekdays))];
+                document.getElementById("avgLeastActiveWkday").innerText = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][avgWeekday.indexOf(Math.min(...avgWeekdays))];
+                document.getElementById("avgMostActiveWkdayVal").innerText = Math.max(...avgWeekdays);
+                document.getElementById("avgLeastActiveWkdayVal").innerText = Math.min(...avgWeekdays);
+
+                chart.data.dataset[0].data = avgWeekdays;
                 chart.update();
             }
         }catch(error){
