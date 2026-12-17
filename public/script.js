@@ -220,7 +220,7 @@ window.addEventListener('DOMContentLoaded', async () => {
 
             console.log(avgWeekdays);
 
-            dataText1.innerHTML = `ON AVERAGE, <span id="avgMessagesSentDaily">${Math.round(avgWeekdays.reduce((acc, a) => acc+a, 0))}</span> MESSAGES ARE SENT EACH DAY.`;
+            dataText1.innerHTML = `ON AVERAGE, <span id="avgMessagesSentDaily">${Math.round(avgWeekdays.reduce((acc, a) => acc+a, 0)/avgWeekdays.length)}</span> MESSAGES ARE SENT EACH DAY.`;
             dataText2.innerHTML = `<span id="avgMostActiveWkday">${["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"][avgWeekdays.indexOf(Math.max(...avgWeekdays))]}</span> IS THE MOST ACTIVE WEEKDAY WITH <span id="avgMostActiveWkdayVal">${Math.round(Math.max(...avgWeekdays))}</span> MSGS ON AVG`;
             dataText3.innerHTML = `<span id="avgLeastActiveWkday">${["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"][avgWeekdays.indexOf(Math.min(...avgWeekdays))]}</span> IS THE LEAST ACTIVE WEEKDAY WITH <span id="avgLeastActiveWkdayVal">${Math.round(Math.min(...avgWeekdays))}</span> MSGS ON AVG`;
 
@@ -288,7 +288,8 @@ window.addEventListener('DOMContentLoaded', async () => {
             }else if(displayMode === "AvgMsgsByWkday"){
                 const avgWeekdays = await getAvgWkday();
 
-                document.getElementById("avgMessagesSentDaily").innerText = Math.round(avgWeekdays.reduce((acc, a) => acc + a, 0)); //piss yellow lines
+                document.getElementById("avgMessagesSentDaily").innerText = Math.round(avgWeekdays.reduce((acc, a) => acc + a, 0)/avgWeekdays.length); //piss yellow lines
+                //TODO: account for cases when data size n < 7 (i.e. less than 7 days are recorded)
                 document.getElementById("avgMostActiveWkday").innerText = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][avgWeekdays.indexOf(Math.max(...avgWeekdays))];
                 document.getElementById("avgLeastActiveWkday").innerText = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][avgWeekday.indexOf(Math.min(...avgWeekdays))];
                 document.getElementById("avgMostActiveWkdayVal").innerText = Math.max(...avgWeekdays);
