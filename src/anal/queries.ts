@@ -17,19 +17,82 @@ export function getHourlyCount(){
     // - amt of msgs for each hr over past day / 24h
     // - total msgs for each hr over past n?
     // - avg amt of msgs for each hr over all time
-    return db.prepare(`
+
+    const pastDay = db.prepare(`
+        WITH RECURSIVE hours(n) AS (
+            VALUES (0)
+            UNION ALL
+            SELECT n + 1
+            FROM hours
+            WHERE n < 23
+        ),
+        buckets AS (
+            SELECT ((CAST(strftime('%s', 'now') AS INTEGER) / 3600) - n) * 3600000 AS start_ms
+            FROM hours
+        )
+        SELECT strftime('%H:00', start_ms/1000, 'unix_epoch', 'localtime') 
+            AS hour,
+            COUNT(messages.id) AS messages
+        FROM buckets
+        LEFT JOIN messages
+            ON messages.timestamp >= buckets.start_ms
+            AND messages.timestamp < buckets.start_ms + 3600000
+        GROUP BY start_ms
+        ORDER BY start_ms ASC
+    `);
+
+    const avg = db.prepare(`
+        WITH RECURSIVE
+        calendar(day) AS (
+            SELECT date(MIN(timestamp)/1000, 'unixepoch', 'localtime')
+            FROM messages
+            UNION ALL
+            SELECT date(day, '+1 day')
+            FROM calendar
+            WHERE day < date('now', 'localtime')
+        ),
+        hours(hour) AS (
+            VALUES (0)
+            UNION ALL
+            SELECT hour + 1
+            FROM hours
+            WHERE hour < 23
+        ),
+        daily_counts AS (
+            SELECT
+                date(timestamp / 1000, 'unixepoch', 'localtime') AS day,
+                CAST(strftime(
+                        '%H', timestamp/1000, 'unixepoch', 'localtime'
+                    ) AS INTEGER
+                ) AS hour,
+                COUNT(*) AS messages
+            FROM messages
+            GROUP BY day, hour
+        )
         SELECT
-            CAST(strftime(
-                '%H',
-                timestamp/1000,
-                'unixepoch',
-                'localtime'
-            ) AS INTEGER) AS hour,
-            COUNT(*) AS messages
-        FROM messages
-        GROUP BY hour
-        ORDER BY hour ASC
+            hours.hour,
+            ROUND(AVG(COALESCE(daily_counts.messages, 0)), 2) AS average
+        FROM calendar
+        CROSS JOIN hours
+        LEFT JOIN daily_counts
+            ON daily_counts.day = calendar.day
+            AND daily_counts.hour = hours.hour
+        GROUP BY hours.hour
+        ORDER BY hours.hour ASC 
     `).all();
+    // return db.prepare(`
+    //     SELECT
+    //         CAST(strftime(
+    //             '%H',
+    //             timestamp/1000,
+    //             'unixepoch',
+    //             'localtime'
+    //         ) AS INTEGER) AS hour,
+    //         COUNT(*) AS messages
+    //     FROM messages
+    //     GROUP BY hour
+    //     ORDER BY hour ASC
+    // `).all();
 
     //TODO: future additions:
     // return msgs per hr for the past n days (maybe 3-7?)
