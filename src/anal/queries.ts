@@ -14,9 +14,7 @@ export function getDailyCount(days=30){
 
 export function getHourlyCount(){
     //TODO: modify this to return:
-    // - amt of msgs for each hr over past day / 24h
-    // - total msgs for each hr over past n?
-    // - avg amt of msgs for each hr over all time
+    // - fix total
 
     const pastDay = db.prepare(`
         WITH RECURSIVE hours(n) AS (
@@ -30,7 +28,7 @@ export function getHourlyCount(){
             SELECT ((CAST(strftime('%s', 'now') AS INTEGER) / 3600) - n) * 3600000 AS start_ms
             FROM hours
         )
-        SELECT strftime('%H:00', start_ms/1000, 'unix_epoch', 'localtime') 
+        SELECT strftime('%H:00', start_ms/1000, 'unixepoch', 'localtime') 
             AS hour,
             COUNT(messages.id) AS messages
         FROM buckets
@@ -39,7 +37,7 @@ export function getHourlyCount(){
             AND messages.timestamp < buckets.start_ms + 3600000
         GROUP BY start_ms
         ORDER BY start_ms ASC
-    `);
+    `).all();
 
     const avg = db.prepare(`
         WITH RECURSIVE
@@ -80,19 +78,26 @@ export function getHourlyCount(){
         GROUP BY hours.hour
         ORDER BY hours.hour ASC 
     `).all();
-    // return db.prepare(`
-    //     SELECT
-    //         CAST(strftime(
-    //             '%H',
-    //             timestamp/1000,
-    //             'unixepoch',
-    //             'localtime'
-    //         ) AS INTEGER) AS hour,
-    //         COUNT(*) AS messages
-    //     FROM messages
-    //     GROUP BY hour
-    //     ORDER BY hour ASC
-    // `).all();
+
+    const total = db.prepare(`
+        SELECT
+            CAST(strftime(
+                '%H',
+                timestamp/1000,
+                'unixepoch',
+                'localtime'
+            ) AS INTEGER) AS hour,
+            COUNT(*) AS messages
+        FROM messages
+        GROUP BY hour
+        ORDER BY hour ASC
+    `).all();
+
+    return {
+        pastDay: pastDay,
+        avg: avg,
+        total: total
+    }
 
     //TODO: future additions:
     // return msgs per hr for the past n days (maybe 3-7?)
